@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0b2e23">
+  <title>Secret Santa — a draw you can't spoil</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A18.5 18.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.39-1.61"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <main id="setupView" class="view">
+      <header class="hero">
+        <div class="brand"><span class="brand-dot"><svg class="icon"><use href="#i-gift"/></svg></span> Secret Santa</div>
+        <h1>A draw where even the organizer stays surprised.</h1>
+        <p class="lede">Set up your group, draw the names, and send everyone a private link. The matches are never shown on this page.</p>
+      </header>
+
+      <section class="card" aria-labelledby="groupHeading">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div><h2 id="groupHeading">Your group</h2><p>Who's playing, and what should everyone know?</p></div>
+        </div>
+        <div class="grid two">
+          <label class="label">Group name
+            <input id="groupName" class="input" type="text" maxlength="60" placeholder="Our Secret Santa" autocomplete="off">
+          </label>
+          <label class="label">Note for everyone <span class="optional">optional</span>
+            <textarea id="groupNote" class="input textarea" maxlength="400" rows="2" placeholder="Budget, party date, wishlist link…"></textarea>
+          </label>
+        </div>
+
+        <div class="section-head">
+          <h3>Participants</h3>
+          <span id="peopleCount" class="count">0 named</span>
+        </div>
+        <div id="peopleList" class="people-list"></div>
+        <button id="addPerson" class="btn ghost add-btn" type="button"><svg class="icon"><use href="#i-plus"/></svg> Add person</button>
+
+        <div class="organizer-field">
+          <label class="label" for="organizerSelect">I'm participating as <span class="optional">optional</span>
+            <select id="organizerSelect" class="input select"></select>
+          </label>
+          <p class="hint">We'll highlight your private link so you don't open anyone else's.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="exclusionsHeading">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div><h2 id="exclusionsHeading">Keep these pairs apart</h2><p>Optional. Great for couples, roommates, or anyone who shouldn't draw each other.</p></div>
+        </div>
+        <div id="exclusionList" class="chips"></div>
+        <div class="exclusion-add">
+          <select id="excludeA" class="input select" aria-label="First person"></select>
+          <span class="pair-mark" aria-hidden="true">↔</span>
+          <select id="excludeB" class="input select" aria-label="Second person"></select>
+          <button id="addExclusion" class="btn ghost" type="button">Add pair</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="wishlistHeading">
+        <div class="card-head">
+          <span class="step icon-step" aria-hidden="true"><svg class="icon"><use href="#i-gift"/></svg></span>
+          <div>
+            <h2 id="wishlistHeading">Wishlists <span class="optional">optional</span></h2>
+            <p>Let everyone add a private wishlist before the draw. Each one is sealed into the ticket of the person who draws them.</p>
+          </div>
+        </div>
+        <div class="wishlist-actions">
+          <button id="wishlistLinksBtn" class="btn ghost" type="button"><svg class="icon"><use href="#i-list"/></svg> Create wishlist links</button>
+          <button id="wishlistImportBtn" class="btn ghost" type="button"><svg class="icon"><use href="#i-download"/></svg> Import wishlist codes</button>
+        </div>
+        <p id="wishlistStatus" class="hint">No wishlists yet. Create links and send each person their own.</p>
+      </section>
+
+      <section class="rules-card">
+        <div class="rule"><svg class="icon"><use href="#i-check"/></svg><span><strong>No one draws themselves.</strong></span></div>
+        <div class="rule"><svg class="icon"><use href="#i-check"/></svg><span><strong>No mutual swaps.</strong> If Alice draws Bob, Bob won't draw Alice.</span></div>
+        <div class="rule"><svg class="icon"><use href="#i-lock"/></svg><span><strong>Private by design.</strong> Matches and wishlists are sealed into private links.</span></div>
+      </section>
+
+      <div class="draw-bar">
+        <div>
+          <p id="drawHint" class="draw-hint">Add at least 3 people to draw.</p>
+          <p class="draw-sub">The matches won't be shown here.</p>
+        </div>
+        <button id="drawBtn" class="btn primary large" type="button" disabled>Draw names <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+
+      <footer class="foot">No accounts. No server. No accidental spoilers.</footer>
+    </main>
+
+    <main id="resultsView" class="view" hidden>
+      <header class="hero compact">
+        <div class="brand"><span class="brand-dot"><svg class="icon"><use href="#i-gift"/></svg></span> Secret Santa</div>
+        <h1>The draw is done.</h1>
+        <p class="lede"><span id="resultsGroup">Secret Santa</span> · <span id="resultsMeta"></span></p>
+      </header>
+
+      <div id="yourLink" class="your-link" hidden></div>
+      <div id="shareNotice" class="notice"></div>
+
+      <section class="card" aria-labelledby="linksHeading">
+        <div class="card-head split">
+          <div class="head-left">
+            <span class="step">3</span>
+            <div><h2 id="linksHeading">Send the private links</h2><p>Each person gets one. Don't open anyone else's.</p></div>
+          </div>
+          <button id="copyAllLinks" class="btn ghost small" type="button"><svg class="icon"><use href="#i-copy"/></svg> Copy all links</button>
+        </div>
+        <div id="ticketList" class="ticket-list"></div>
+      </section>
+
+      <div class="result-actions">
+        <button id="downloadAll" class="btn primary" type="button"><svg class="icon"><use href="#i-download"/></svg> Download all tickets (.zip)</button>
+        <button id="newDraw" class="btn ghost" type="button">Start a new draw</button>
+      </div>
+
+      <details class="how">
+        <summary>How the privacy works — and its limits</summary>
+        <div class="how-body">
+          <p>The draw happens in your browser. Each match is sealed with AES-GCM into a separate link or ticket, and this page only ever renders the sealed result — never the full mapping.</p>
+          <p>Wishlists work the same way. Participants send back a sealed code; this page stores the code without displaying the wishlist. At draw time, each wishlist is sealed into the ticket of the person who draws that participant.</p>
+          <p><strong>The honest limit:</strong> anyone who opens a person's link can see that person's match. Because you generate the links, you could deliberately open them all. The same goes for wishlist codes: because you run the draw and hold the codes, a determined organizer could decode them. This tool prevents accidental spoilers, not a determined organizer. For a draw no one can peek at, have a non-participant run it.</p>
+        </div>
+      </details>
+
+      <footer class="foot">Only your own link is safe to open.</footer>
+    </main>
+
+    <main id="revealView" class="view reveal-view" hidden>
+      <div class="reveal-brand"><span class="brand-dot"><svg class="icon"><use href="#i-gift"/></svg></span> Secret Santa</div>
+      <div id="revealStage" class="reveal-stage" aria-live="polite"></div>
+    </main>
+
+    <main id="wishlistView" class="view reveal-view" hidden>
+      <div class="reveal-brand"><span class="brand-dot"><svg class="icon"><use href="#i-gift"/></svg></span> Secret Santa</div>
+      <div id="wishlistStage" class="reveal-stage" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <dialog id="drawDialog" class="dialog">
+    <div class="dialog-card">
+      <div class="dialog-icon"><svg class="icon"><use href="#i-gift"/></svg></div>
+      <h2>Ready to draw?</h2>
+      <p id="drawDialogText"></p>
+      <div class="dialog-actions">
+        <button id="drawCancel" class="btn ghost" type="button">Cancel</button>
+        <button id="drawConfirm" class="btn primary" type="button">Draw names</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="resetDialog" class="dialog">
+    <div class="dialog-card">
+      <div class="dialog-icon"><svg class="icon"><use href="#i-eye-off"/></svg></div>
+      <h2>Start a new draw?</h2>
+      <p>This clears the current draw from this browser. Links and tickets you've already sent will keep working. Your group list and imported wishlists stay so you can draw again.</p>
+      <div class="dialog-actions">
+        <button id="resetCancel" class="btn ghost" type="button">Keep this draw</button>
+        <button id="resetConfirm" class="btn primary" type="button">Start over</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="wishlistLinksDialog" class="dialog wide-dialog">
+    <div class="dialog-card">
+      <div class="dialog-icon"><svg class="icon"><use href="#i-list"/></svg></div>
+      <h2>Wishlist links</h2>
+      <p>Send each person only their own link. They'll fill out a wishlist and send you back a code to import.</p>
+      <div id="wishlistLinksNotice" class="notice" hidden></div>
+      <div id="wishlistLinksList" class="wishlist-links"></div>
+      <div class="dialog-actions">
+        <button id="copyAllWishlistLinks" class="btn ghost" type="button" disabled>Copy all links</button>
+        <button id="closeWishlistLinks" class="btn primary" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="wishlistImportDialog" class="dialog wide-dialog">
+    <div class="dialog-card">
+      <div class="dialog-icon"><svg class="icon"><use href="#i-download"/></svg></div>
+      <h2>Import wishlist codes</h2>
+      <p>Paste the codes people sent you. You can import one or several at once. The app won't display their wishlists.</p>
+      <label class="label" for="wishlistCodes">Wishlist codes
+        <textarea id="wishlistCodes" class="input textarea" rows="6" placeholder="SSW1.…"></textarea>
+      </label>
+      <p id="wishlistImportSummary" class="hint" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="wishlistImportCancel" class="btn ghost" type="button">Cancel</button>
+        <button id="wishlistImportConfirm" class="btn primary" type="button">Import codes</button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><div class="noscript">This page needs JavaScript to draw and reveal names.</div></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
