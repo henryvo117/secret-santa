@@ -38,19 +38,19 @@
     return String(name || "")
       .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "").slice(0, 40) || "ticket";
+      .replace(/^-+|-+$/g, "").slice(0, 40) || "billet";
   }
 
   function formatDate(iso) {
     try {
-      return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(iso));
+      return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(iso));
     } catch {
       return "";
     }
   }
 
   function displayName(person, index) {
-    return person.name.trim() || `Person ${index + 1}`;
+    return person.name.trim() || `Personne ${index + 1}`;
   }
 
   function freshParticipant() {
@@ -59,7 +59,7 @@
 
   function defaultState() {
     return {
-      group: "Our Secret Santa",
+      group: "Notre Père Noël secret",
       note: "",
       organizerId: null,
       participants: [freshParticipant(), freshParticipant(), freshParticipant()],
@@ -85,7 +85,7 @@
           wishlistCode: typeof p.wishlistCode === "string" ? p.wishlistCode : null
         }));
       return {
-        group: typeof data.group === "string" ? data.group : "Our Secret Santa",
+        group: typeof data.group === "string" ? data.group : "Notre Père Noël secret",
         note: typeof data.note === "string" ? data.note : "",
         organizerId: typeof data.organizerId === "string" ? data.organizerId : null,
         participants: participants.length ? participants : defaultState().participants,
@@ -106,7 +106,7 @@
     } catch {
       if (!storageWarned) {
         storageWarned = true;
-        toast("This browser won't remember the draw. Download the tickets before closing.", "error", 7000);
+        toast("Ce navigateur ne retiendra pas le tirage. Téléchargez les billets avant de le fermer.", "error", 7000);
       }
       return false;
     }
@@ -123,28 +123,28 @@
   function renderPeople() {
     const list = $("#peopleList");
     if (!state.participants.length) {
-      list.innerHTML = `<p class="empty">No one yet. Add at least 3 people.</p>`;
+      list.innerHTML = `<p class="empty">Personne pour l'instant. Ajoutez au moins 3 personnes.</p>`;
       return;
     }
     list.innerHTML = state.participants.map((person, index) => `
       <div class="person-row" data-id="${escapeHtml(person.id)}">
         <span class="row-num" aria-hidden="true">${index + 1}</span>
         <div class="field">
-          <label class="sr-only" for="name-${escapeHtml(person.id)}">Name for person ${index + 1}</label>
+          <label class="sr-only" for="name-${escapeHtml(person.id)}">Nom de la personne ${index + 1}</label>
           <input id="name-${escapeHtml(person.id)}" class="input" data-field="name" type="text"
-            value="${escapeHtml(person.name)}" placeholder="Name" maxlength="60"
-            aria-label="Name for person ${index + 1}"
+            value="${escapeHtml(person.name)}" placeholder="Nom" maxlength="60"
+            aria-label="Nom de la personne ${index + 1}"
             autocomplete="off" spellcheck="false">
         </div>
         <div class="field contact-field">
-          <label class="sr-only" for="contact-${escapeHtml(person.id)}">Contact for person ${index + 1} (optional)</label>
+          <label class="sr-only" for="contact-${escapeHtml(person.id)}">Contact de la personne ${index + 1} (facultatif)</label>
           <input id="contact-${escapeHtml(person.id)}" class="input" data-field="contact" type="text"
-            value="${escapeHtml(person.contact)}" placeholder="Email or phone (optional)" maxlength="80"
-            aria-label="Contact for person ${index + 1} (optional)"
+            value="${escapeHtml(person.contact)}" placeholder="E-mail ou téléphone (facultatif)" maxlength="80"
+            aria-label="Contact de la personne ${index + 1} (facultatif)"
             autocomplete="off" spellcheck="false">
         </div>
         <button type="button" class="icon-btn remove-person" data-remove="${escapeHtml(person.id)}"
-          aria-label="Remove person ${index + 1}" title="Remove">
+          aria-label="Supprimer la personne ${index + 1}" title="Supprimer">
           <svg class="icon"><use href="#i-x"/></svg>
         </button>
       </div>
@@ -154,7 +154,7 @@
   function renderOrganizerSelect() {
     const select = $("#organizerSelect");
     const previous = state.organizerId || "";
-    select.innerHTML = `<option value="">I'm not in the draw / skip</option>` + state.participants.map((person, index) =>
+    select.innerHTML = `<option value="">Je ne participe pas / ignorer</option>` + state.participants.map((person, index) =>
       `<option value="${escapeHtml(person.id)}">${escapeHtml(displayName(person, index))}</option>`
     ).join("");
     if (previous && state.participants.some((person) => person.id === previous)) {
@@ -201,19 +201,19 @@
           ${escapeHtml(displayName(firstPerson, firstIndex))}
           <span class="chip-x" aria-hidden="true">↔</span>
           ${escapeHtml(displayName(secondPerson, secondIndex))}
-          <button type="button" data-remove-exclusion="${pairIndex}" aria-label="Remove this exclusion">×</button>
+          <button type="button" data-remove-exclusion="${pairIndex}" aria-label="Supprimer cette exclusion">×</button>
         </span>`;
     }).filter(Boolean);
     list.innerHTML = chips.length
       ? chips.join("")
-      : `<p class="empty">No exclusions — anyone can draw anyone.</p>`;
+      : `<p class="empty">Aucune exclusion — tout le monde peut tirer tout le monde.</p>`;
   }
 
   function refreshDerivedUI() {
     const named = state.participants.filter((person) => person.name.trim()).length;
     $("#peopleCount").textContent = state.participants.length
-      ? `${named} of ${state.participants.length} named`
-      : "No people yet";
+      ? `${named} sur ${state.participants.length} noms saisis`
+      : "Aucune personne";
     $("#addPerson").disabled = state.participants.length >= MAX_PEOPLE;
     renderOrganizerSelect();
     renderExclusionSelects();
@@ -230,20 +230,20 @@
     $("#wishlistLinksBtn").disabled = named.length === 0;
     $("#wishlistImportBtn").disabled = named.length === 0;
     if (!named.length) {
-      status.textContent = "Add people first, then collect wishlists.";
+      status.textContent = "Ajoutez d'abord des personnes, puis collectez les listes d'envies.";
       return;
     }
     if (!received) {
-      status.textContent = "No wishlists yet. Create links and send each person their own.";
+      status.textContent = "Aucune liste d'envies pour l'instant. Créez les liens et envoyez chacun le sien.";
       return;
     }
     if (!waiting.length) {
-      status.textContent = `All ${named.length} wishlists are in. They'll be sealed into the tickets when you draw.`;
+      status.textContent = `Les ${named.length} listes d'envies sont reçues. Elles seront scellées dans les billets lors du tirage.`;
       return;
     }
     const names = waiting.slice(0, 4).map((person) => person.name.trim()).join(", ");
-    const extra = waiting.length > 4 ? ` and ${waiting.length - 4} more` : "";
-    status.textContent = `${received} of ${named.length} wishlists in. Waiting on ${names}${extra}.`;
+    const extra = waiting.length > 4 ? ` et ${waiting.length - 4} autres` : "";
+    status.textContent = `${received} sur ${named.length} listes d'envies reçues. En attente de ${names}${extra}.`;
   }
 
   function validateSetup() {
@@ -253,28 +253,28 @@
       return {
         ok: false,
         message: remaining === 3
-          ? "Add at least 3 people to draw."
-          : `Add ${remaining} more ${remaining === 1 ? "person" : "people"} to draw.`
+          ? "Ajoutez au moins 3 personnes pour tirer."
+          : `Ajoutez encore ${remaining} ${remaining === 1 ? "personne" : "personnes"} pour tirer.`
       };
     }
     const seen = new Set();
     for (const person of named) {
       const key = person.name.trim().toLowerCase();
       if (seen.has(key)) {
-        return { ok: false, message: `Two people are named “${person.name.trim()}”. Give everyone a unique name.` };
+        return { ok: false, message: `Deux personnes portent le nom « ${person.name.trim()} ». Donnez à chacun un nom unique.` };
       }
       seen.add(key);
     }
     if (state.organizerId) {
       const me = state.participants.find((person) => person.id === state.organizerId);
       if (me && !me.name.trim()) {
-        return { ok: false, message: "Add your own name, or set “I'm participating as” to skip." };
+        return { ok: false, message: "Ajoutez votre propre nom, ou laissez « Je ne participe pas / ignorer »." };
       }
     }
     if (!window.crypto || !window.crypto.subtle) {
-      return { ok: false, message: "This browser can't seal the links. Open the page on localhost, https, or a current browser." };
+      return { ok: false, message: "Ce navigateur ne peut pas sceller les liens. Ouvrez la page sur localhost, en https ou dans un navigateur récent." };
     }
-    return { ok: true, message: "Ready. The matches won't be shown on this page." };
+    return { ok: true, message: "Prêt. Les appariements ne seront pas affichés sur cette page." };
   }
 
   function updateDrawAvailability() {
@@ -312,7 +312,7 @@
       const button = event.target.closest("[data-remove]");
       if (!button) return;
       if (state.participants.length <= 1) {
-        toast("Keep at least one person.", "warning");
+        toast("Gardez au moins une personne.", "warning");
         return;
       }
       const id = button.dataset.remove;
@@ -353,20 +353,20 @@
       const first = $("#excludeA").value;
       const second = $("#excludeB").value;
       if (!first || !second || first === second) {
-        toast("Pick two different people.", "warning");
+        toast("Choisissez deux personnes différentes.", "warning");
         return;
       }
       if (state.exclusions.some((pair) =>
         (pair[0] === first && pair[1] === second) || (pair[0] === second && pair[1] === first)
       )) {
-        toast("That pair is already kept apart.", "warning");
+        toast("Cette paire est déjà séparée.", "warning");
         return;
       }
       state.exclusions.push([first, second]);
       saveState();
       renderExclusionChips();
       updateDrawAvailability();
-      toast("Pair added.");
+      toast("Paire ajoutée.");
     });
 
     $("#exclusionList").addEventListener("click", (event) => {
@@ -429,7 +429,7 @@
     function search() {
       steps += 1;
       if (steps > stepLimit) {
-        throw new Error("These rules are too tangled to draw. Try removing an exclusion.");
+        throw new Error("Ces règles sont trop complexes pour un tirage. Essayez de retirer une exclusion.");
       }
       let bestGiver = -1;
       let bestOptions = null;
@@ -463,7 +463,7 @@
   }
 
   function drawAssignments(size, exclusionPairs) {
-    if (size < 3) throw new Error("You need at least 3 people for this draw.");
+    if (size < 3) throw new Error("Il faut au moins 3 personnes pour ce tirage.");
     const forbidden = Array.from({ length: size }, () => new Uint8Array(size));
     for (let i = 0; i < size; i += 1) forbidden[i][i] = 1;
     const cleanPairs = exclusionPairs.filter(([a, b]) =>
@@ -476,7 +476,7 @@
     }
 
     if (size === 3 && cleanPairs.length) {
-      throw new Error("With only 3 people, any exclusion makes a no-mutual-swap draw impossible. Add a fourth person or remove the exclusion.");
+      throw new Error("Avec seulement 3 personnes, toute exclusion rend impossible un tirage sans échange croisé. Ajoutez une quatrième personne ou retirez l'exclusion.");
     }
 
     for (let giver = 0; giver < size; giver += 1) {
@@ -485,7 +485,7 @@
         if (!forbidden[giver][receiver]) allowed += 1;
       }
       if (!allowed) {
-        throw new Error("One person has nobody they're allowed to draw. Remove an exclusion involving them.");
+        throw new Error("Une personne n'a personne à tirer. Retirez une exclusion qui la concerne.");
       }
     }
 
@@ -496,10 +496,10 @@
 
     const solved = solveAssignment(size, forbidden);
     if (!solved) {
-      throw new Error("No valid draw is possible with these exclusions. Try removing a pair or adding someone.");
+      throw new Error("Aucun tirage valide n'est possible avec ces exclusions. Retirez une paire ou ajoutez quelqu'un.");
     }
     if (!isValidAssignment(solved, size, forbidden)) {
-      throw new Error("The draw couldn't be verified. Please try again.");
+      throw new Error("Le tirage n'a pas pu être vérifié. Réessayez.");
     }
     return solved;
   }
@@ -522,7 +522,7 @@
 
   async function sealPayload(payload) {
     if (!window.crypto || !window.crypto.subtle) {
-      throw new Error("This browser can't seal the links. Open the page over https or localhost.");
+      throw new Error("Ce navigateur ne peut pas sceller les liens. Ouvrez la page en https ou sur localhost.");
     }
     const keyBytes = crypto.getRandomValues(new Uint8Array(32));
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -541,21 +541,21 @@
 
   async function openPayload(token) {
     const combined = b64urlToBytes(token);
-    if (combined.length < 45) throw new Error("This link is incomplete.");
+    if (combined.length < 45) throw new Error("Ce lien est incomplet.");
     const keyBytes = combined.slice(0, 32);
     const iv = combined.slice(32, 44);
     const ciphertext = combined.slice(44);
     const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
     const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
     const data = JSON.parse(decoder.decode(plaintext));
-    if (!data || data.v !== 1) throw new Error("This link doesn't contain a valid payload.");
+    if (!data || data.v !== 1) throw new Error("Ce lien ne contient pas de données valides.");
     return data;
   }
 
   async function openAssignment(token) {
     const data = await openPayload(token);
     if ((data.kind && data.kind !== "assignment") || typeof data.giver !== "string" || typeof data.match !== "string") {
-      throw new Error("This link doesn't contain a valid assignment.");
+      throw new Error("Ce lien ne contient pas d'appariement valide.");
     }
     return data;
   }
@@ -593,7 +593,7 @@
     const token = String(code || "").replace(/^SSW1\./, "");
     const data = await openPayload(token);
     if (data.kind !== "wishlist" || typeof data.participantId !== "string" || typeof data.wishlist !== "string") {
-      throw new Error("This isn't a wishlist code.");
+      throw new Error("Ce n'est pas un code de liste d'envies.");
     }
     return data;
   }
@@ -601,26 +601,26 @@
   async function openWishlistLinksDialog() {
     const named = state.participants.filter((person) => person.name.trim());
     if (!named.length) {
-      toast("Add at least one person first.", "warning");
+      toast("Ajoutez au moins une personne d'abord.", "warning");
       return;
     }
     const dialog = $("#wishlistLinksDialog");
     const list = $("#wishlistLinksList");
     const notice = $("#wishlistLinksNotice");
     const copyAll = $("#copyAllWishlistLinks");
-    list.innerHTML = `<p class="empty">Creating links…</p>`;
+    list.innerHTML = `<p class="empty">Création des liens…</p>`;
     copyAll.disabled = true;
     if (isFile || isLocal) {
       notice.hidden = false;
       notice.className = "notice";
-      notice.innerHTML = `<strong>These links only work on this device.</strong> Host the page online first so participants can open them.`;
+      notice.innerHTML = `<strong>Ces liens ne fonctionnent que sur cet appareil.</strong> Hébergez d'abord la page en ligne pour que les participants puissent les ouvrir.`;
     } else {
       notice.hidden = true;
       notice.innerHTML = "";
     }
     if (!dialog.open) dialog.showModal();
     try {
-      const group = state.group.trim() || "Secret Santa";
+      const group = state.group.trim() || "Père Noël secret";
       wishlistLinkEntries = await Promise.all(named.map(async (person) => {
         const token = await sealPayload({
           v: 1,
@@ -634,15 +634,15 @@
       list.innerHTML = wishlistLinkEntries.map((entry, index) => `
         <div class="wishlist-link-row">
           <span class="wishlist-link-name" title="${escapeHtml(entry.name)}">${escapeHtml(entry.name)}</span>
-          <input class="input" readonly value="${escapeHtml(entry.url)}" aria-label="Wishlist link for ${escapeHtml(entry.name)}">
-          <button class="btn ghost small" type="button" data-copy-wishlist-link="${index}">Copy</button>
+          <input class="input" readonly value="${escapeHtml(entry.url)}" aria-label="Lien de la liste d'envies pour ${escapeHtml(entry.name)}">
+          <button class="btn ghost small" type="button" data-copy-wishlist-link="${index}">Copier</button>
         </div>
       `).join("");
       copyAll.disabled = false;
     } catch (error) {
       console.error(error);
-      list.innerHTML = `<p class="empty">Couldn't create the links. Try reloading the page.</p>`;
-      toast("Couldn't create wishlist links.", "error", 6000);
+      list.innerHTML = `<p class="empty">Impossible de créer les liens. Rechargez la page.</p>`;
+      toast("Impossible de créer les liens des listes d'envies.", "error", 6000);
     }
   }
 
@@ -658,19 +658,19 @@
     const summary = $("#wishlistImportSummary");
     const codes = extractWishlistCodes($("#wishlistCodes").value);
     if (!codes.length) {
-      summary.textContent = "No wishlist codes found. Paste a code that starts with SSW1.";
-      toast("No wishlist codes found.", "warning");
+      summary.textContent = "Aucun code de liste d'envies trouvé. Collez un code commençant par SSW1.";
+      toast("Aucun code de liste d'envies trouvé.", "warning");
       return;
     }
     button.disabled = true;
-    button.textContent = "Importing…";
+    button.textContent = "Importation…";
     try {
       const results = await Promise.all(codes.map(async (token) => {
         try {
           const data = await decodeWishlistCode(token);
           const person = state.participants.find((item) => item.id === data.participantId);
           if (!person) {
-            return { ok: false, reason: "not-in-group", name: data.name || "Someone" };
+            return { ok: false, reason: "not-in-group", name: data.name || "Quelqu'un" };
           }
           person.wishlistCode = `${WISHLIST_CODE_PREFIX}${token}`;
           return { ok: true, person, empty: !data.wishlist.trim() };
@@ -690,29 +690,29 @@
       const parts = [];
       if (imported.length) {
         const emptyCount = imported.filter((result) => result.empty).length;
-        parts.push(`Imported ${imported.length} wishlist ${imported.length === 1 ? "code" : "codes"}${emptyCount ? ` (${emptyCount} with no wishlist)` : ""}.`);
+        parts.push(`${imported.length} code${imported.length === 1 ? "" : "s"} de liste d'envies importé${imported.length === 1 ? "" : "s"}${emptyCount ? ` (${emptyCount} sans liste)` : ""}.`);
       }
       if (failed.length) {
         const invalidCount = failed.filter((result) => result.reason === "invalid").length;
         const notInGroup = failed.filter((result) => result.reason === "not-in-group");
-        if (invalidCount) parts.push(`${invalidCount} ${invalidCount === 1 ? "code wasn't" : "codes weren't"} valid.`);
+        if (invalidCount) parts.push(`${invalidCount} code${invalidCount === 1 ? "" : "s"} ${invalidCount === 1 ? "n'est" : "ne sont"} pas valide${invalidCount === 1 ? "" : "s"}.`);
         if (notInGroup.length) {
-          parts.push(`${notInGroup.length} ${notInGroup.length === 1 ? "code was" : "codes were"} for ${notInGroup.map((result) => result.name).join(", ")}, who ${notInGroup.length === 1 ? "isn't" : "aren't"} in this group.`);
+          parts.push(`${notInGroup.length} code${notInGroup.length === 1 ? "" : "s"} pour ${notInGroup.map((result) => result.name).join(", ")}, ${notInGroup.length === 1 ? "qui n'est" : "qui ne sont"} pas dans ce groupe.`);
         }
       }
       if (waiting.length) {
         const names = waiting.slice(0, 4).map((person) => person.name.trim()).join(", ");
-        const extra = waiting.length > 4 ? ` and ${waiting.length - 4} more` : "";
-        parts.push(`Still waiting on ${names}${extra}.`);
+        const extra = waiting.length > 4 ? ` et ${waiting.length - 4} autres` : "";
+        parts.push(`Toujours en attente de ${names}${extra}.`);
       } else if (named.length) {
-        parts.push("All wishlists are in.");
+        parts.push("Toutes les listes d'envies sont reçues.");
       }
       summary.textContent = parts.join(" ");
       if (!failed.length) $("#wishlistCodes").value = "";
-      toast(imported.length ? "Wishlist codes imported." : "No codes were imported.", imported.length ? "success" : "warning", 5000);
+      toast(imported.length ? "Codes des listes d'envies importés." : "Aucun code n'a été importé.", imported.length ? "success" : "warning", 5000);
     } finally {
       button.disabled = false;
-      button.textContent = "Import codes";
+      button.textContent = "Importer les codes";
     }
   }
 
@@ -726,7 +726,7 @@
       if (!wishlistLinkEntries.length) return;
       const text = wishlistLinkEntries.map((entry) => `${entry.name}: ${entry.url}`).join("\n\n");
       const copied = await copyText(text);
-      toast(copied ? "All wishlist links copied." : "Copy the links from the boxes.", copied ? "success" : "warning");
+      toast(copied ? "Tous les liens des listes d'envies ont été copiés." : "Copiez les liens depuis les champs.", copied ? "success" : "warning");
     });
     $("#wishlistLinksList").addEventListener("click", async (event) => {
       const button = event.target.closest("[data-copy-wishlist-link]");
@@ -734,7 +734,7 @@
       const entry = wishlistLinkEntries[Number(button.dataset.copyWishlistLink)];
       if (!entry) return;
       const copied = await copyText(entry.url);
-      toast(copied ? `Wishlist link for ${entry.name} copied.` : "Copy the link from the box.", copied ? "success" : "warning");
+      toast(copied ? `Lien de la liste d'envies pour ${entry.name} copié.` : "Copiez le lien depuis le champ.", copied ? "success" : "warning");
     });
   }
 
@@ -752,13 +752,13 @@
       ? state.participants.find((person) => person.id === state.organizerId)
       : null;
     $("#drawDialogText").innerHTML =
-      `You're drawing for <strong>${count} people</strong>. No one draws themselves, and no two people draw each other. ` +
-      `The matches will be sealed into ${count} private links and never shown here.` +
+      `Vous tirez au sort <strong>${count} ${count === 1 ? "personne" : "personnes"}</strong>. Personne ne se tire lui-même, et personne ne tire la personne qui le tire. ` +
+      `Les appariements seront scellés dans ${count} lien${count === 1 ? "" : "s"} privé${count === 1 ? "" : "s"} et ne seront jamais affichés ici.` +
       (wishlistCount
-        ? ` ${wishlistCount} wishlist${wishlistCount === 1 ? "" : "s"} will be sealed into the matching tickets.`
+        ? ` ${wishlistCount === 1 ? "1 liste d'envies sera scellée" : `${wishlistCount} listes d'envies seront scellées`} dans les billets correspondants.`
         : "") +
       (mine && mine.name.trim()
-        ? ` Your link will be highlighted so you only open your own.`
+        ? ` Votre lien sera mis en évidence pour que vous n'ouvriez que le vôtre.`
         : "");
     const dialog = $("#drawDialog");
     if (!dialog.open) dialog.showModal();
@@ -768,7 +768,7 @@
     const drawButton = $("#drawBtn");
     const originalLabel = drawButton.innerHTML;
     drawButton.disabled = true;
-    drawButton.textContent = "Drawing…";
+    drawButton.textContent = "Tirage…";
     try {
       const people = state.participants
         .filter((person) => person.name.trim())
@@ -783,11 +783,11 @@
         if (!person.wishlistCode) continue;
         try {
           const data = await decodeWishlistCode(person.wishlistCode);
-          if (data.participantId !== person.id) throw new Error("Wrong participant.");
+          if (data.participantId !== person.id) throw new Error("Participant incorrect.");
           wishlists.set(person.id, data.wishlist.slice(0, MAX_WISHLIST));
         } catch (error) {
           console.error(error);
-          throw new Error(`Couldn't open ${person.name}'s wishlist code. Import it again, or remove it before drawing.`);
+          throw new Error(`Impossible d'ouvrir le code de liste d'envies de ${person.name}. Importez-le à nouveau ou retirez-le avant le tirage.`);
         }
       }
       const indexById = new Map(people.map((person, index) => [person.id, index]));
@@ -796,7 +796,7 @@
         .filter(([a, b]) => Number.isInteger(a) && Number.isInteger(b));
 
       const assignments = drawAssignments(people.length, pairs);
-      const group = state.group.trim() || "Secret Santa";
+      const group = state.group.trim() || "Père Noël secret";
       const note = state.note.trim();
       const drawnAt = new Date().toISOString();
 
@@ -824,10 +824,10 @@
       saveState();
       renderResults();
       showView("results");
-      toast("Draw complete. Send each person only their own link.");
+      toast("Tirage terminé. Envoyez à chacun uniquement son propre lien.");
     } catch (error) {
       console.error(error);
-      toast(error && error.message ? error.message : "Could not complete the draw.", "error", 7000);
+      toast(error && error.message ? error.message : "Impossible de terminer le tirage.", "error", 7000);
     } finally {
       drawButton.innerHTML = originalLabel;
       updateDrawAvailability();
@@ -881,8 +881,8 @@
       showView("setup");
       return;
     }
-    $("#resultsGroup").textContent = draw.group || "Secret Santa";
-    $("#resultsMeta").textContent = `${draw.tickets.length} ${draw.tickets.length === 1 ? "person" : "people"} · drawn ${formatDate(draw.createdAt)}`;
+    $("#resultsGroup").textContent = draw.group || "Père Noël secret";
+    $("#resultsMeta").textContent = `${draw.tickets.length} ${draw.tickets.length === 1 ? "personne" : "personnes"} · tirage du ${formatDate(draw.createdAt)}`;
 
     const mine = state.organizerId
       ? draw.tickets.find((ticket) => ticket.participantId === state.organizerId)
@@ -894,12 +894,12 @@
       yourLink.innerHTML = `
         <div class="your-link-icon"><svg class="icon"><use href="#i-gift"/></svg></div>
         <div>
-          <p class="eyebrow">Your own assignment</p>
-          <h2>${escapeHtml(mine.name)}, your link is ready.</h2>
-          <p>Open it when you're alone. It's the only link on this page that's safe for you to open.</p>
+          <p class="eyebrow">Votre propre appariement</p>
+          <h2>${escapeHtml(mine.name)}, votre lien est prêt.</h2>
+          <p>Ouvrez-le quand vous êtes seul. C'est le seul lien de cette page que vous pouvez ouvrir sans risque.</p>
         </div>
-        <a class="btn primary" href="${escapeHtml(ticketUrl(mine.token))}" target="_blank" rel="noopener">Open my envelope</a>
-        <button class="btn ghost" type="button" data-copy-link="${mineIndex}"><svg class="icon"><use href="#i-copy"/></svg> Copy</button>
+        <a class="btn primary" href="${escapeHtml(ticketUrl(mine.token))}" target="_blank" rel="noopener">Ouvrir mon enveloppe</a>
+        <button class="btn ghost" type="button" data-copy-link="${mineIndex}"><svg class="icon"><use href="#i-copy"/></svg> Copier</button>
       `;
     } else {
       yourLink.hidden = true;
@@ -914,16 +914,16 @@
           <div class="ticket-person">
             <span class="avatar">${escapeHtml(initials(ticket.name))}</span>
             <span class="ticket-person-text">
-              <strong>${escapeHtml(ticket.name)} ${isMe ? `<span class="you-badge">You</span>` : ""}</strong>
-              <span class="contact">${ticket.contact ? escapeHtml(ticket.contact) : "No contact saved"}</span>
+              <strong>${escapeHtml(ticket.name)} ${isMe ? `<span class="you-badge">Vous</span>` : ""}</strong>
+              <span class="contact">${ticket.contact ? escapeHtml(ticket.contact) : "Aucun contact enregistré"}</span>
             </span>
           </div>
           <div class="ticket-actions">
             <button type="button" class="btn small ${fileLike ? "ghost" : "primary"}" data-copy-link="${index}">
-              <svg class="icon"><use href="#i-link"/></svg> Copy link
+              <svg class="icon"><use href="#i-link"/></svg> Copier le lien
             </button>
             <button type="button" class="btn small ${fileLike ? "primary" : "ghost"}" data-download-ticket="${index}">
-              <svg class="icon"><use href="#i-download"/></svg> Ticket
+              <svg class="icon"><use href="#i-download"/></svg> Billet
             </button>
           </div>
         </div>`;
@@ -937,13 +937,13 @@
     $("#copyAllLinks").hidden = isFile || isLocal;
     if (isFile) {
       notice.className = "notice";
-      notice.innerHTML = `<strong>You're opening this from a file.</strong> Copy-link only works on this device. Download each person's ticket and send it to them — or host this page online and draw again to share links.`;
+      notice.innerHTML = `<strong>Vous ouvrez ce fichier depuis votre appareil.</strong> La copie de lien ne fonctionne que sur cet appareil. Téléchargez le billet de chacun et envoyez-le-lui — ou hébergez la page en ligne et refaites le tirage pour partager les liens.`;
     } else if (isLocal) {
       notice.className = "notice";
-      notice.innerHTML = `<strong>This page is running on localhost.</strong> Links only work on this device. Download tickets, or host the page on a public URL and draw again.`;
+      notice.innerHTML = `<strong>Cette page tourne sur localhost.</strong> Les liens ne fonctionnent que sur cet appareil. Téléchargez les billets, ou hébergez la page sur une URL publique et refaites le tirage.`;
     } else {
       notice.className = "notice success";
-      notice.innerHTML = `<strong>Links are ready to share.</strong> Each link contains one sealed assignment. Send it privately.`;
+      notice.innerHTML = `<strong>Les liens sont prêts à être partagés.</strong> Chaque lien contient un appariement scellé. Envoyez-le en privé.`;
     }
   }
 
@@ -971,7 +971,7 @@
     } catch {
       // Fall through to the prompt.
     }
-    window.prompt("Copy this private link:", text);
+    window.prompt("Copiez ce lien privé :", text);
     return false;
   }
 
@@ -989,7 +989,7 @@
   function downloadTicket(ticket, index) {
     const filename = `${String(index + 1).padStart(2, "0")}-${slug(ticket.name)}.html`;
     downloadBlob(new Blob([buildTicketHtml(ticket)], { type: "text/html;charset=utf-8" }), filename);
-    toast(`Ticket for ${ticket.name} downloaded.`);
+    toast(`Billet pour ${ticket.name} téléchargé.`);
   }
 
   // ---------- tiny ZIP writer (stored, no compression) ----------
@@ -1093,14 +1093,14 @@
       `${String(index + 1).padStart(2, "0")}-${slug(ticket.name)}.html - ${ticket.name}${ticket.contact ? ` (${ticket.contact})` : ""}`
     ).join("\r\n");
     const readme =
-      `SECRET SANTA TICKETS - PRIVATE\r\n\r\n` +
-      `Each file is one person's private ticket. Opening a ticket reveals that person's match.\r\n` +
-      `Wishlists, when provided, are sealed inside the matching ticket.\r\n\r\n` +
-      `DO NOT send this ZIP to the group. Send each person only their own file.\r\n` +
-      `Do not open tickets that aren't yours.\r\n\r\nFiles:\r\n${roster}\r\n`;
-    files.unshift({ name: "READ-ME-FIRST.txt", data: readme });
-    downloadBlob(createZip(files), `secret-santa-tickets-${slug(draw.group)}.zip`);
-    toast("ZIP downloaded. Send each ticket separately — not the whole ZIP.", "warning", 7000);
+      `BILLETS PÈRE NOËL SECRET - PRIVÉ\r\n\r\n` +
+      `Chaque fichier est le billet privé d'une personne. Ouvrir un billet révèle son appariement.\r\n` +
+      `Les listes d'envies, lorsqu'elles sont fournies, sont scellées dans le billet correspondant.\r\n\r\n` +
+      `N'envoyez PAS ce ZIP au groupe. Envoyez à chacun uniquement son propre fichier.\r\n` +
+      `N'ouvrez pas les billets qui ne sont pas les vôtres.\r\n\r\nFichiers :\r\n${roster}\r\n`;
+    files.unshift({ name: "LISEZ-MOI.txt", data: readme });
+    downloadBlob(createZip(files), `pere-noel-secret-billets-${slug(draw.group)}.zip`);
+    toast("ZIP téléchargé. Envoyez chaque billet séparément — pas le ZIP entier.", "warning", 7000);
   }
 
   function bindResultEvents() {
@@ -1110,7 +1110,7 @@
         const ticket = state.draw && state.draw.tickets[Number(copyButton.dataset.copyLink)];
         if (!ticket) return;
         const copied = await copyText(ticketUrl(ticket.token));
-        toast(copied ? "Private link copied." : "Copy the link from the box.", copied ? "success" : "warning");
+        toast(copied ? "Lien privé copié." : "Copiez le lien depuis le champ.", copied ? "success" : "warning");
         return;
       }
       const downloadButton = event.target.closest("[data-download-ticket]");
@@ -1127,7 +1127,7 @@
         .map((ticket) => `${ticket.name}: ${ticketUrl(ticket.token)}`)
         .join("\n\n");
       const copied = await copyText(text);
-      toast(copied ? "All private links copied." : "Copy the links from the box.", copied ? "success" : "warning");
+      toast(copied ? "Tous les liens privés ont été copiés." : "Copiez les liens depuis le champ.", copied ? "success" : "warning");
     });
 
     $("#downloadAll").addEventListener("click", downloadAllTickets);
@@ -1142,13 +1142,13 @@
       saveState();
       renderSetup();
       showView("setup");
-      toast("Draw cleared. You can set up a new one.");
+      toast("Tirage effacé. Vous pouvez en préparer un nouveau.");
     });
   }
 
   // ---------- standalone ticket page ----------
   const ENVELOPE_SVG = `
-    <svg viewBox="0 0 220 150" role="img" aria-label="Sealed envelope">
+    <svg viewBox="0 0 220 150" role="img" aria-label="Enveloppe scellée">
       <rect x="14" y="22" width="192" height="116" rx="14" fill="#f6efe3" stroke="#d8c7a8" stroke-width="2"/>
       <path d="M14 36 110 98l96-62" fill="none" stroke="#d8c7a8" stroke-width="2"/>
       <path d="M14 126l68-44M206 126l-68-44" fill="none" stroke="#e6ddcd" stroke-width="2"/>
@@ -1211,13 +1211,13 @@
 
   function buildTicketHtml(ticket) {
     return `<!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0b2e23">
-<title>Your Secret Santa ticket</title>
+<title>Votre billet Père Noël secret</title>
 <style>${TICKET_CSS}</style>
 </head>
 <body>
@@ -1228,29 +1228,29 @@
   </div>
   <main id="ready" class="card">
     <div class="env">${ENVELOPE_SVG}</div>
-    <p class="eyebrow">A private assignment</p>
-    <h1>This envelope is for ${escapeHtml(ticket.name)}.</h1>
-    <p class="lede">Open it when you're somewhere private. Make sure no one is looking over your shoulder.</p>
-    <button id="openBtn" class="btn" type="button">Open my envelope</button>
-    <p class="fine">If you're not ${escapeHtml(ticket.name)}, close this and let them know. This ticket needs JavaScript — open it in Chrome, Edge, Firefox, or Safari.</p>
+    <p class="eyebrow">Un appariement privé</p>
+    <h1>Cette enveloppe est pour ${escapeHtml(ticket.name)}.</h1>
+    <p class="lede">Ouvrez-la lorsque vous êtes seul. Vérifiez que personne ne regarde par-dessus votre épaule.</p>
+    <button id="openBtn" class="btn" type="button">Ouvrir mon enveloppe</button>
+    <p class="fine">Si vous n'êtes pas ${escapeHtml(ticket.name)}, fermez cette page et prévenez cette personne. Ce billet nécessite JavaScript — ouvrez-le dans Chrome, Edge, Firefox ou Safari.</p>
   </main>
   <main id="revealed" class="card" hidden>
     <div class="badge">
       <svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/></svg>
     </div>
     <span id="groupTag" class="tag" hidden></span>
-    <p class="eyebrow">Your Secret Santa match</p>
+    <p class="eyebrow">Votre appariement Père Noël secret</p>
     <h1 id="matchName" class="match"></h1>
-    <p class="lede">You're buying a gift for <strong id="matchName2"></strong>.</p>
-    <div id="noteBox" class="note" hidden><span>From the organizer</span><p id="noteText"></p></div>
-    <div id="wishlistBox" class="note wishlist" hidden><span>Wishlist from <span id="wishlistName"></span></span><p id="wishlistText"></p></div>
-    <p id="noWishlist" class="fine" hidden>No wishlist was added.</p>
-    <button id="hideBtn" class="btn ghost" type="button">Hide again</button>
-    <p class="fine">Screenshot it or write it down somewhere private. This ticket is private — don't forward it.</p>
+    <p class="lede">Vous offrez un cadeau à <strong id="matchName2"></strong>.</p>
+    <div id="noteBox" class="note" hidden><span>De la part de l'organisateur</span><p id="noteText"></p></div>
+    <div id="wishlistBox" class="note wishlist" hidden><span>Liste d'envies de <span id="wishlistName"></span></span><p id="wishlistText"></p></div>
+    <p id="noWishlist" class="fine" hidden>Aucune liste d'envies n'a été ajoutée.</p>
+    <button id="hideBtn" class="btn ghost" type="button">Masquer à nouveau</button>
+    <p class="fine">Faites une capture ou notez-le quelque part en privé. Ce billet est privé — ne le transmettez pas.</p>
   </main>
 </div>
 <div id="confetti" class="confetti"></div>
-<noscript><div class="noscript">This ticket needs JavaScript. Save the file and open it in a browser.</div></noscript>
+<noscript><div class="noscript">Ce billet nécessite JavaScript. Enregistrez le fichier et ouvrez-le dans un navigateur.</div></noscript>
 <script>
 (function () {
   "use strict";
@@ -1289,7 +1289,7 @@
   document.getElementById("openBtn").addEventListener("click", async function () {
     var button = this;
     button.disabled = true;
-    button.textContent = "Opening…";
+    button.textContent = "Ouverture…";
     try {
       var data = await openTicket();
       document.getElementById("ready").hidden = true;
@@ -1313,7 +1313,7 @@
       }
       burst();
     } catch (error) {
-      document.getElementById("ready").innerHTML = '<p class="eyebrow">A private assignment</p><h1>This ticket is not valid.</h1><p class="lede">It may be incomplete or was copied incorrectly. Ask the organizer to send it again.</p>';
+      document.getElementById("ready").innerHTML = '<p class="eyebrow">Un appariement privé</p><h1>Ce billet n’est pas valide.</h1><p class="lede">Il est peut-être incomplet ou a été mal copié. Demandez à l’organisateur de le renvoyer.</p>';
     }
   });
   document.getElementById("hideBtn").addEventListener("click", function () { location.reload(); });
@@ -1343,18 +1343,18 @@
   }
 
   function firstName(name) {
-    return String(name || "").trim().split(/\s+/)[0] || "there";
+    return String(name || "").trim().split(/\s+/)[0] || "vous";
   }
 
   async function initReveal(token) {
     showView("reveal");
     const stage = $("#revealStage");
-    stage.innerHTML = `<div class="reveal-card loading-card"><div class="spinner"></div><p>Opening your envelope…</p></div>`;
+    stage.innerHTML = `<div class="reveal-card loading-card"><div class="spinner"></div><p>Ouverture de votre enveloppe…</p></div>`;
     try {
       const data = await openAssignment(token);
       renderRevealReady(data, token);
     } catch (error) {
-      console.warn("Invalid ticket link:", error);
+      console.warn("Lien de billet invalide :", error);
       renderRevealError();
     }
   }
@@ -1364,11 +1364,11 @@
     stage.innerHTML = `
       <div class="reveal-card">
         <div class="envelope-art">${ENVELOPE_SVG}</div>
-        <p class="eyebrow">A private Secret Santa assignment</p>
-        <h1>Ready to open, <span class="accent">${escapeHtml(firstName(data.giver))}</span>?</h1>
-        <p class="reveal-lede">This envelope is for <strong>${escapeHtml(data.giver)}</strong>. Make sure no one is looking over your shoulder.</p>
-        <button id="openEnvelope" class="btn primary large" type="button">Open my envelope <svg class="icon"><use href="#i-arrow"/></svg></button>
-        <p class="fine"><svg class="icon"><use href="#i-lock"/></svg> This link is private. Don't forward it.</p>
+        <p class="eyebrow">Un appariement privé Père Noël secret</p>
+        <h1>Prêt à ouvrir, <span class="accent">${escapeHtml(firstName(data.giver))}</span> ?</h1>
+        <p class="reveal-lede">Cette enveloppe est pour <strong>${escapeHtml(data.giver)}</strong>. Vérifiez que personne ne regarde par-dessus votre épaule.</p>
+        <button id="openEnvelope" class="btn primary large" type="button">Ouvrir mon enveloppe <svg class="icon"><use href="#i-arrow"/></svg></button>
+        <p class="fine"><svg class="icon"><use href="#i-lock"/></svg> Ce lien est privé. Ne le transmettez pas.</p>
       </div>`;
     $("#openEnvelope").addEventListener("click", () => revealMatch(data, token));
   }
@@ -1378,18 +1378,18 @@
     stage.innerHTML = `
       <div class="reveal-card revealed">
         <div class="reveal-badge"><svg class="icon"><use href="#i-gift"/></svg></div>
-        <span class="group-tag">${escapeHtml(data.group || "Secret Santa")}</span>
-        <p class="eyebrow">Your Secret Santa match</p>
+        <span class="group-tag">${escapeHtml(data.group || "Père Noël secret")}</span>
+        <p class="eyebrow">Votre appariement Père Noël secret</p>
         <h1 class="match-name">${escapeHtml(data.match)}</h1>
-        <p class="reveal-lede">You're buying a gift for <strong>${escapeHtml(data.match)}</strong>.</p>
-        ${data.note ? `<div class="note-box"><span class="note-label">From the organizer</span><p>${escapeHtml(data.note)}</p></div>` : ""}
+        <p class="reveal-lede">Vous offrez un cadeau à <strong>${escapeHtml(data.match)}</strong>.</p>
+        ${data.note ? `<div class="note-box"><span class="note-label">De la part de l'organisateur</span><p>${escapeHtml(data.note)}</p></div>` : ""}
         ${typeof data.wishlist === "string" && data.wishlist.trim()
-          ? `<div class="note-box wishlist-box"><span class="note-label">Wishlist from ${escapeHtml(data.match)}</span><p>${escapeHtml(data.wishlist)}</p></div>`
-          : `<p class="fine wishlist-empty">No wishlist was added.</p>`}
+          ? `<div class="note-box wishlist-box"><span class="note-label">Liste d'envies de ${escapeHtml(data.match)}</span><p>${escapeHtml(data.wishlist)}</p></div>`
+          : `<p class="fine wishlist-empty">Aucune liste d'envies n'a été ajoutée.</p>`}
         <div class="reveal-actions">
-          <button id="hideMatch" class="btn ghost" type="button">Hide again</button>
+          <button id="hideMatch" class="btn ghost" type="button">Masquer à nouveau</button>
         </div>
-        <p class="fine">Screenshot it or write it down somewhere private.</p>
+        <p class="fine">Faites une capture ou notez-le quelque part en privé.</p>
       </div>`;
     $("#hideMatch").addEventListener("click", () => initReveal(token));
     burstConfetti();
@@ -1400,9 +1400,9 @@
     stage.innerHTML = `
       <div class="reveal-card error-card">
         <div class="error-icon">!</div>
-        <h1>This link isn't valid.</h1>
-        <p class="reveal-lede">It may be incomplete, or it was copied incorrectly. Ask the organizer to send it again.</p>
-        <button id="clearLink" class="btn ghost" type="button">Open the generator</button>
+        <h1>Ce lien n'est pas valide.</h1>
+        <p class="reveal-lede">Il est peut-être incomplet ou a été mal copié. Demandez à l'organisateur de le renvoyer.</p>
+        <button id="clearLink" class="btn ghost" type="button">Ouvrir le générateur</button>
       </div>`;
     $("#clearLink").addEventListener("click", openGenerator);
   }
@@ -1411,15 +1411,15 @@
   async function initWishlistForm(token) {
     showView("wishlist");
     const stage = $("#wishlistStage");
-    stage.innerHTML = `<div class="reveal-card loading-card"><div class="spinner"></div><p>Opening your wishlist…</p></div>`;
+    stage.innerHTML = `<div class="reveal-card loading-card"><div class="spinner"></div><p>Ouverture de votre liste d'envies…</p></div>`;
     try {
       const data = await openPayload(token);
       if (data.kind !== "wishlist-invite" || typeof data.participantId !== "string" || typeof data.name !== "string") {
-        throw new Error("This isn't a wishlist link.");
+        throw new Error("Ce n'est pas un lien de liste d'envies.");
       }
       renderWishlistForm(data, token);
     } catch (error) {
-      console.warn("Invalid wishlist link:", error);
+      console.warn("Lien de liste d'envies invalide :", error);
       renderWishlistError();
     }
   }
@@ -1429,16 +1429,16 @@
     stage.innerHTML = `
       <div class="reveal-card wishlist-card">
         <div class="reveal-badge"><svg class="icon"><use href="#i-gift"/></svg></div>
-        <span class="group-tag">${escapeHtml(data.group || "Secret Santa")}</span>
-        <p class="eyebrow">Your wishlist</p>
-        <h1>Hi ${escapeHtml(firstName(data.name))}.</h1>
-        <p class="reveal-lede">Add a few ideas for <strong>${escapeHtml(data.name)}</strong>'s Secret Santa. Only the person who draws you will see them.</p>
-        <label class="label wishlist-label" for="wishlistText">Your wishlist <span class="optional">optional</span>
-          <textarea id="wishlistText" class="input textarea" rows="6" maxlength="${MAX_WISHLIST}" placeholder="Sizes, colors, books, hobbies, or a link to a wishlist…">${escapeHtml(currentWishlist)}</textarea>
+        <span class="group-tag">${escapeHtml(data.group || "Père Noël secret")}</span>
+        <p class="eyebrow">Votre liste d'envies</p>
+        <h1>Bonjour ${escapeHtml(firstName(data.name))}.</h1>
+        <p class="reveal-lede">Ajoutez quelques idées pour le Père Noël secret de <strong>${escapeHtml(data.name)}</strong>. Seule la personne qui vous tirera les verra.</p>
+        <label class="label wishlist-label" for="wishlistText">Votre liste d'envies <span class="optional">facultatif</span>
+          <textarea id="wishlistText" class="input textarea" rows="6" maxlength="${MAX_WISHLIST}" placeholder="Tailles, couleurs, livres, loisirs ou un lien vers une liste…">${escapeHtml(currentWishlist)}</textarea>
         </label>
         <p class="hint wishlist-count"><span id="wishlistCount">${currentWishlist.length}</span> / ${MAX_WISHLIST}</p>
-        <button id="makeWishlistCode" class="btn primary large" type="button">Create my private code</button>
-        <p class="fine">You'll send the code back to the organizer. Nothing is sent automatically.</p>
+        <button id="makeWishlistCode" class="btn primary large" type="button">Créer mon code privé</button>
+        <p class="fine">Vous enverrez le code à l'organisateur. Rien n'est envoyé automatiquement.</p>
       </div>`;
     const textarea = $("#wishlistText");
     const count = $("#wishlistCount");
@@ -1450,7 +1450,7 @@
     $("#makeWishlistCode").addEventListener("click", async () => {
       const button = $("#makeWishlistCode");
       button.disabled = true;
-      button.textContent = "Sealing…";
+      button.textContent = "Scellage…";
       try {
         const wishlist = textarea.value.trim();
         const code = await sealPayload({
@@ -1465,8 +1465,8 @@
       } catch (error) {
         console.error(error);
         button.disabled = false;
-        button.textContent = "Create my private code";
-        toast("Couldn't create the code. Try again.", "error", 6000);
+        button.textContent = "Créer mon code privé";
+        toast("Impossible de créer le code. Réessayez.", "error", 6000);
       }
     });
   }
@@ -1476,26 +1476,26 @@
     stage.innerHTML = `
       <div class="reveal-card wishlist-card">
         <div class="reveal-badge success"><svg class="icon"><use href="#i-check"/></svg></div>
-        <p class="eyebrow">Your code is ready</p>
-        <h1>Send this to the organizer.</h1>
-        <p class="reveal-lede">${wishlist ? "Your wishlist is sealed inside this code." : "You didn't add a wishlist, but this tells the organizer you're done."} The organizer will import it before the draw.</p>
-        <label class="label" for="wishlistCode">Your wishlist code
+        <p class="eyebrow">Votre code est prêt</p>
+        <h1>Envoyez ceci à l'organisateur.</h1>
+        <p class="reveal-lede">${wishlist ? "Votre liste d'envies est scellée dans ce code." : "Vous n'avez pas ajouté de liste, mais ce code indique à l'organisateur que vous avez terminé."} L'organisateur l'importera avant le tirage.</p>
+        <label class="label" for="wishlistCode">Votre code de liste d'envies
           <textarea id="wishlistCode" class="input textarea code-box" rows="5" readonly>${escapeHtml(code)}</textarea>
         </label>
         <div class="reveal-actions">
-          <button id="copyWishlistCode" class="btn primary" type="button">Copy code</button>
-          <button id="downloadWishlistCode" class="btn ghost" type="button">Download .txt</button>
-          <button id="editWishlist" class="btn ghost" type="button">Edit wishlist</button>
+          <button id="copyWishlistCode" class="btn primary" type="button">Copier le code</button>
+          <button id="downloadWishlistCode" class="btn ghost" type="button">Télécharger .txt</button>
+          <button id="editWishlist" class="btn ghost" type="button">Modifier la liste</button>
         </div>
-        <p class="fine">Send it privately — anyone with the code can read the wishlist.</p>
+        <p class="fine">Envoyez-le en privé — toute personne ayant le code peut lire la liste.</p>
       </div>`;
     $("#copyWishlistCode").addEventListener("click", async () => {
       const copied = await copyText(code);
-      toast(copied ? "Wishlist code copied." : "Copy the code from the box.", copied ? "success" : "warning");
+      toast(copied ? "Code de la liste d'envies copié." : "Copiez le code depuis le champ.", copied ? "success" : "warning");
     });
     $("#downloadWishlistCode").addEventListener("click", () => {
-      downloadBlob(new Blob([code], { type: "text/plain;charset=utf-8" }), `wishlist-${slug(data.name)}.txt`);
-      toast("Wishlist code downloaded.");
+      downloadBlob(new Blob([code], { type: "text/plain;charset=utf-8" }), `liste-envies-${slug(data.name)}.txt`);
+      toast("Code de la liste d'envies téléchargé.");
     });
     $("#editWishlist").addEventListener("click", () => renderWishlistForm(data, inviteToken, wishlist));
   }
@@ -1505,9 +1505,9 @@
     stage.innerHTML = `
       <div class="reveal-card error-card">
         <div class="error-icon">!</div>
-        <h1>This wishlist link isn't valid.</h1>
-        <p class="reveal-lede">It may be incomplete, or it was copied incorrectly. Ask the organizer to send it again.</p>
-        <button id="clearWishlistLink" class="btn ghost" type="button">Open the generator</button>
+        <h1>Ce lien de liste d'envies n'est pas valide.</h1>
+        <p class="reveal-lede">Il est peut-être incomplet ou a été mal copié. Demandez à l'organisateur de le renvoyer.</p>
+        <button id="clearWishlistLink" class="btn ghost" type="button">Ouvrir le générateur</button>
       </div>`;
     $("#clearWishlistLink").addEventListener("click", openGenerator);
   }

@@ -1,74 +1,74 @@
-# Secret Santa — a draw you can't spoil
+# Père Noël secret — un tirage qui garde la surprise
 
-A tiny, dependency-free Secret Santa generator for groups where the organizer is also playing. The page draws the names, then seals each match into its own private link or ticket. It never displays the full mapping.
+Un petit générateur de Père Noël secret, sans dépendances, pour les groupes où l'organisateur joue aussi. La page tire les noms, puis scelle chaque appariement dans son propre lien ou billet privé. Elle n'affiche jamais la correspondance complète.
 
-## Quick start
+## Démarrage rapide
 
-1. Open `index.html` in a browser (double-click works).
-2. Add at least 3 people.
-3. In **I'm participating as**, choose yourself. Your link will be highlighted later.
-4. Optional: add pairs who shouldn't draw each other (couples, roommates, etc.).
-5. Optional: collect wishlists. Click **Create wishlist links**, send each person their own link, then paste the codes they send back into **Import wishlist codes**.
-6. Click **Draw names**.
-7. Send everyone their private link or ticket. Open only your own highlighted link.
+1. Ouvrez `index.html` dans un navigateur (un double-clic suffit).
+2. Ajoutez au moins 3 personnes.
+3. Dans **Je participe en tant que**, choisissez vous-même. Votre lien sera mis en évidence plus tard.
+4. Facultatif : ajoutez des paires qui ne doivent pas se tirer (couples, colocataires, etc.).
+5. Facultatif : collectez les listes d'envies. Cliquez sur **Créer les liens**, envoyez à chacun le sien, puis collez les codes reçus dans **Importer les codes**.
+6. Cliquez sur **Tirer les noms**.
+7. Envoyez à chacun son lien ou billet privé. N'ouvrez que votre propre lien mis en évidence.
 
-The rules are enforced automatically:
+Les règles sont appliquées automatiquement :
 
-- No one draws themselves.
-- No mutual swaps. If Alice draws Bob, Bob won't draw Alice.
-- With only 3 people, any exclusion makes the draw impossible. Add a fourth person or remove the exclusion.
+- Personne ne se tire lui-même.
+- Pas de tirages croisés. Si Alice tire Bob, Bob ne tire pas Alice.
+- Avec seulement 3 personnes, toute exclusion rend le tirage impossible. Ajoutez une quatrième personne ou retirez l'exclusion.
 
-## Two ways to share
+## Deux façons de partager
 
-### 1. Private tickets (works offline, no hosting)
+### 1. Billets privés (fonctionne hors ligne, sans hébergement)
 
-On the results page, click **Download all tickets (.zip)**, unzip it, and send each person only their own `.html` file.
+Sur la page des résultats, cliquez sur **Télécharger tous les billets (.zip)**, décompressez l'archive et envoyez à chacun uniquement son propre fichier `.html`.
 
-- Each ticket is self-contained and works offline in a browser.
-- **Do not send the ZIP to the group.** It contains every ticket.
-- Some chat apps make HTML attachments awkward. If that happens, use links instead.
+- Chaque billet est autonome et fonctionne hors ligne dans un navigateur.
+- **N'envoyez pas le ZIP au groupe.** Il contient tous les billets.
+- Certaines applications de messagerie gèrent mal les pièces jointes HTML. Utilisez alors les liens.
 
-### 2. Private links (easiest for groups)
+### 2. Liens privés (le plus simple pour un groupe)
 
-Host this folder on any static host, then open the hosted URL and do the draw there.
+Hébergez ce dossier sur un hébergeur statique, ouvrez l'URL publiée et faites le tirage dessus.
 
-- Vercel Drop: drag the `secret-santa` folder onto the page, or upload `secret-santa.zip`.
-- [Netlify Drop](https://app.netlify.com/drop): drag the `secret-santa` folder onto the page.
-- GitHub Pages, Cloudflare Pages, or any HTTPS static host also work.
-- After hosting, draw again on the hosted URL. Links generated from `file://` or `localhost` only work on your device.
-- Send each person their own link. Do not open anyone else's.
+- Vercel Drop : glissez le dossier `secret-santa` sur la page, ou téléversez `secret-santa.zip`.
+- [Netlify Drop](https://app.netlify.com/drop) : glissez le dossier `secret-santa` sur la page.
+- GitHub Pages, Cloudflare Pages ou tout autre hébergeur HTTPS statique conviennent aussi.
+- Après hébergement, refaites le tirage sur l'URL publiée. Les liens créés depuis `file://` ou `localhost` ne fonctionnent que sur votre appareil.
+- Envoyez à chacun son propre lien. N'ouvrez pas celui d'une autre personne.
 
-No build step, server, accounts, or external dependencies are needed.
+Aucune étape de compilation, serveur, compte ou dépendance externe n'est nécessaire.
 
-## Wishlists (optional)
+## Listes d'envies (facultatif)
 
-Participants can add a wishlist before the draw without a backend:
+Les participants peuvent ajouter une liste d'envies avant le tirage, sans backend :
 
-1. Click **Create wishlist links**.
-2. Send each person only their own link. It opens a short wishlist form.
-3. They click **Create my private code** and send the code back to you.
-4. Click **Import wishlist codes** and paste one or more codes.
+1. Cliquez sur **Créer les liens**.
+2. Envoyez à chacun uniquement son propre lien. Il ouvre un court formulaire de liste d'envies.
+3. Il clique sur **Créer mon code privé** et vous renvoie le code.
+4. Cliquez sur **Importer les codes** et collez un ou plusieurs codes.
 
-The app stores each wishlist as a sealed code and does not display its contents. When you draw, the wishlist is sealed into the ticket of the person who draws that participant. It appears only when that person opens their ticket.
+L'application conserve chaque liste sous forme de code scellé et n'en affiche pas le contenu. Lors du tirage, la liste est scellée dans le billet de la personne qui tire son auteur. Elle n'apparaît que lorsque cette personne ouvre son billet.
 
-Wishlist links need the hosted URL (or the app files) to work for other people. Like the assignment links, links created on `file://` or `localhost` only work on your device. If someone doesn't want a wishlist, they can leave the form blank; the code still tells you they're done.
+Les liens de listes d'envies ont besoin de l'URL publiée (ou des fichiers de l'application) pour fonctionner chez les autres. Comme les liens d'appariement, ceux créés sur `file://` ou `localhost` ne fonctionnent que sur votre appareil. Si quelqu'un ne souhaite pas de liste, il peut laisser le formulaire vide ; le code indique tout de même qu'il a terminé.
 
-**Privacy limit:** because you run the draw and hold the codes, a determined organizer could decode a wishlist. The app prevents accidental spoilers, not a determined organizer.
+**Limite de confidentialité :** comme vous menez le tirage et détenez les codes, un organisateur déterminé pourrait décoder une liste. L'application empêche les gaffes accidentelles, pas un organisateur déterminé.
 
-## How the privacy works — and its limits
+## Comment fonctionne la confidentialité — et ses limites
 
-The draw happens in your browser. Each assignment is encrypted with AES-GCM and stored in its own link or ticket. The results page only renders the sealed links, never the plaintext mapping. Wishlists are stored as sealed codes, opened in memory when you draw, and sealed again into the matching ticket. The app does not display wishlists on the setup or results pages.
+Le tirage a lieu dans votre navigateur. Chaque appariement est chiffré avec AES-GCM et conservé dans son propre lien ou billet. La page des résultats n'affiche que les liens scellés, jamais la correspondance en clair. Les listes d'envies sont conservées sous forme de codes scellés, ouvertes en mémoire au moment du tirage, puis scellées à nouveau dans le billet correspondant. L'application n'affiche pas les listes sur la page de configuration ni sur celle des résultats.
 
-**The honest limit:** anyone who opens a person's link can see that person's match. Since you generate the links, you could deliberately open them all. The same goes for wishlist codes: because you run the draw and hold the codes, a determined organizer could decode them. This tool prevents accidental spoilers, not a determined organizer. For a draw no one can peek at, have a non-participant run it, or hand out the links without looking.
+**La limite honnête :** toute personne qui ouvre le lien d'un autre peut voir son appariement. Comme vous générez les liens, vous pourriez délibérément les ouvrir tous. Il en va de même pour les codes de listes d'envies : comme vous menez le tirage et détenez les codes, un organisateur déterminé pourrait les décoder. Cet outil empêche les gaffes accidentelles, pas un organisateur déterminé. Pour un tirage que personne ne peut tricher, laissez une personne non participante le faire, ou distribuez les liens sans les regarder.
 
-Tickets and links are self-contained: once sent, they keep working even if you start a new draw. Treat them like sealed envelopes.
+Les billets et les liens sont autonomes : une fois envoyés, ils continuent de fonctionner même si vous commencez un nouveau tirage. Traitez-les comme des enveloppes scellées.
 
-## Files
+## Fichiers
 
-- `index.html` — the app.
-- `styles.css` — styles.
-- `app.js` — draw, encryption, ticket generation, and UI logic.
+- `index.html` — l'application.
+- `styles.css` — les styles.
+- `app.js` — tirage, chiffrement, génération des billets et logique de l'interface.
 
-## Browser support
+## Compatibilité navigateur
 
-Current Chrome, Edge, Firefox, and Safari. The page needs JavaScript and Web Crypto (`crypto.subtle`), which is available on `file://`, `localhost`, and HTTPS. Opening the page over plain HTTP on a LAN IP may disable drawing because browsers do not expose Web Crypto in insecure contexts.
+Chrome, Edge, Firefox et Safari récents. La page a besoin de JavaScript et de Web Crypto (`crypto.subtle`), disponibles sur `file://`, `localhost` et HTTPS. Ouvrir la page en HTTP simple sur une IP du réseau local peut empêcher le tirage, car les navigateurs n'exposent pas Web Crypto dans un contexte non sécurisé.
